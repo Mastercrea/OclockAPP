@@ -45,4 +45,8 @@ class SettingsViewModel(
             settingsManager.setEndHour(hour)
         }
     }
+
+    fun triggerTestNotification() {
+        alarmScheduler.scheduleTestAlarm()
+    }
 }

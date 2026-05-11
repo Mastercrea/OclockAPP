@@ -226,8 +226,41 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
 
             // Info Card
             InfoCard(isEnabled = isEnabled, startHour = startHour, endHour = endHour)
+
+            // Test Notification Button
+            TestNotificationButton(onTest = { viewModel.triggerTestNotification() })
             
             Spacer(modifier = Modifier.height(32.dp))
+        }
+    }
+}
+
+@Composable
+fun TestNotificationButton(onTest: () -> Unit) {
+    var isWaiting by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+
+    Button(
+        onClick = {
+            isWaiting = true
+            onTest()
+            scope.launch {
+                kotlinx.coroutines.delay(10000)
+                isWaiting = false
+            }
+        },
+        enabled = !isWaiting,
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                imageVector = if (isWaiting) Icons.Rounded.Schedule else Icons.Rounded.NotificationsActive,
+                contentDescription = null,
+                modifier = Modifier.size(20.dp)
+            )
+            Spacer(modifier = Modifier.width(12.dp))
+            Text(if (isWaiting) "Wait 10s..." else "Send Test Notification (10s)")
         }
     }
 }

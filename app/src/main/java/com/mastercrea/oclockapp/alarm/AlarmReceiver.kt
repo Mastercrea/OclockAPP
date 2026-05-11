@@ -18,6 +18,13 @@ class AlarmReceiver : BroadcastReceiver() {
         val notificationHelper = NotificationHelper(context)
         val alarmScheduler = AlarmScheduler(context)
 
+        val isTest = intent.getBooleanExtra(AlarmScheduler.EXTRA_IS_TEST, false)
+
+        if (isTest) {
+            notificationHelper.showHourlyNotification(Calendar.getInstance().get(Calendar.HOUR_OF_DAY))
+            return
+        }
+
         val pendingResult = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {
