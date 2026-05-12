@@ -115,12 +115,17 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
         ActivityResultContracts.RequestPermission()
     ) { isGranted ->
         hasNotificationPermission = isGranted
-        if (isGranted) {
-            viewModel.toggleService(true)
-        } else {
+        if (!isGranted) {
             scope.launch {
                 snackbarHostState.showSnackbar("Notification permission is required for alerts.")
             }
+        }
+    }
+
+    // Auto-request notification permission on start if missing
+    LaunchedEffect(Unit) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !hasNotificationPermission) {
+            permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
     }
 
